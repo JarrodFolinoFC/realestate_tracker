@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "RealEstate Price Tracker",
+  "version": "1.0.0",
+  "description": "Records realestate.com.au listing prices as you browse. Auto-tracks every card on the page, keeps a per-property price history (with the old price + change on any move), and adds an info icon to view the full history.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.realestate.com.au/*"],
+      "js": ["content.js"],
+      "css": ["tracker.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

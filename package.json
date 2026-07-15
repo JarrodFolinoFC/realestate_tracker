@@ -1,0 +1,13 @@
+{
+  "name": "realestate-price-tracker-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Track realestate.com.au listing prices over time (Manifest V3, Brave/Chrome).",
+  "type": "module",
+  "scripts": {
+    "clean": "rm -rf dist realestate-price-tracker.zip",
+    "icons": "node scripts/generate-icons.mjs",
+    "build": "npm run clean && mkdir -p dist && cp -R src/. dist/ && npm run icons",
+    "zip": "npm run build && cd dist && zip -r ../realestate-price-tracker.zip . && cd .."
+  }
+}

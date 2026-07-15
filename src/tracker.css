@@ -24,17 +24,19 @@
   white-space: nowrap;
 }
 
-/* A changed card gets a coloured left rail. */
-article[data-rea-changed] {
+/* A changed card gets a coloured left rail. (realestate.com.au uses <article>
+   cards, rightmove.co.uk uses <div> cards — the attribute-only selectors below
+   cover both; only tracked cards ever carry [data-rea-changed].) */
+[data-rea-changed] {
   position: relative;
 }
-article[data-rea-changed="down"] {
+[data-rea-changed="down"] {
   box-shadow: inset 4px 0 0 0 #1a9d54;
 }
-article[data-rea-changed="up"] {
+[data-rea-changed="up"] {
   box-shadow: inset 4px 0 0 0 #d0342c;
 }
-article[data-rea-changed="flat"] {
+[data-rea-changed="flat"] {
   box-shadow: inset 4px 0 0 0 #9aa0a6;
 }
 

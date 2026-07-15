@@ -2,8 +2,9 @@
 
 Personal [Manifest V3](https://developer.chrome.com/docs/extensions/mv3/intro/)
 extension (Brave is Chromium-based, so it loads like a Chrome extension). It
-records **realestate.com.au** listing prices as you browse and builds a
-per-property price history — no backend, all in `chrome.storage.local`.
+records **realestate.com.au** and **rightmove.co.uk** listing prices as you
+browse and builds a per-property price history — no backend, all in
+`chrome.storage.local`.
 
 ## What it does
 
@@ -51,6 +52,33 @@ On a single **property-detail page** (`/property-…-<id>`) it additionally:
   `#renovation-calculator` / `calculator*Placeholder` mount points,
   `.property-price`) rather than the build-hashed class names, and re-apply via
   the `MutationObserver` as the SPA lazy-loads each section.
+
+## rightmove.co.uk
+
+On any `www.rightmove.co.uk/*` search-results page the extension tracks **just
+the price + first seen** for every property card (no detail-page gallery/chart —
+that's realestate.com.au only):
+
+- **Records the price** for each card, keyed by its **listing id** read from the
+  stable per-card anchor `<a id="prop90601914">` (falling back to the
+  `/properties/<id>` price link). Handles `£` figures, ranges, `k`/`m` suffixes,
+  price qualifiers (`Guide Price £35,000,000`, `Offers in Region of …`), and
+  non-numeric prices (`POA`).
+- **On every revisit** it bumps `lastSeen` + `timesSeen`, and on a **price
+  change** appends a history entry with the old price + computed change.
+- **Inline history** under each card's price (first seen + every movement,
+  oldest → newest), a **coloured left rail**, and a **corner badge** on changed
+  cards — same UI as the realestate.com.au cards.
+- **Export**: the same floating control downloads the Rightmove records as
+  **JSON** / **CSV** (`rightmove-prices-<date>.…`).
+
+Rightmove is a Next.js app with build-hashed class names, so the script only
+relies on stable `data-testid` hooks —
+`[data-testid^="propertyCard-vrt-"]`, `[data-testid="property-price"]`,
+`[data-testid="property-address"]` — plus the `<a id="prop…">` anchor and the
+readable `PropertyPrice_price__` / `PropertyPrice_priceQualifier__` CSS-module
+prefixes. Records are namespaced under `rm:` so they never collide with the
+realestate.com.au `rea:` records. See `src/rightmove.js`.
 
 ### Price handling
 
@@ -105,8 +133,9 @@ select this package's `dist/` folder. Browse to a realestate.com.au search page.
 
 ```
 src/
-  manifest.json   MV3 manifest (storage permission; content script on realestate.com.au)
-  content.js      scrape cards, record/diff prices, inject icon + popover + badge, export
+  manifest.json   MV3 manifest (storage permission; content scripts on realestate.com.au + rightmove.co.uk)
+  content.js      realestate.com.au: cards + detail-page gallery/chart, record/diff prices, inline history + badge, export
+  rightmove.js    rightmove.co.uk: search cards only, record/diff £ prices, inline history + badge, export
   tracker.css     injected UI styles (all scoped to .rea-*)
 scripts/
   generate-icons.mjs   writes solid red PNG icons into dist/icons (no deps)
